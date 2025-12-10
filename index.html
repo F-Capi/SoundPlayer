@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 Sound Player</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        .sound-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 20px;
+            max-width: 800px;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        .sound-btn {
+            background: linear-gradient(145deg, #2a2a4a, #1a1a3a);
+            border: none;
+            border-radius: 20px;
+            padding: 25px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .sound-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow:
+                0 20px 40px rgba(0, 0, 0, 0.4),
+                0 0 30px rgba(102, 126, 234, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .sound-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .sound-btn.playing {
+            animation: pulse 0.5s ease infinite;
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, 0.3),
+                0 0 40px rgba(102, 126, 234, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow:
+                    0 10px 30px rgba(0, 0, 0, 0.3),
+                    0 0 20px rgba(102, 126, 234, 0.4);
+            }
+            50% {
+                box-shadow:
+                    0 10px 30px rgba(0, 0, 0, 0.3),
+                    0 0 40px rgba(102, 126, 234, 0.7);
+            }
+        }
+
+        .emoji {
+            font-size: 3rem;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.2));
+        }
+
+        .sound-name {
+            color: #b0b0b0;
+            font-size: 0.85rem;
+            text-transform: capitalize;
+        }
+
+        .stop-btn {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            border: none;
+            border-radius: 50px;
+            padding: 18px 50px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow:
+                0 10px 30px rgba(231, 76, 60, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stop-btn:hover {
+            transform: translateY(-3px);
+            box-shadow:
+                0 15px 40px rgba(231, 76, 60, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .stop-btn:active {
+            transform: translateY(0);
+        }
+
+        .footer {
+            margin-top: 40px;
+            color: #505050;
+            font-size: 0.9rem;
+        }
+
+        /* Colores únicos para cada botón al hacer hover */
+        .sound-btn:nth-child(1):hover { box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(64, 224, 208, 0.4); }
+        .sound-btn:nth-child(2):hover { box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(139, 69, 19, 0.4); }
+        .sound-btn:nth-child(3):hover { box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(160, 82, 45, 0.4); }
+        .sound-btn:nth-child(4):hover { box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(255, 215, 0, 0.4); }
+        .sound-btn:nth-child(5):hover { box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(255, 165, 0, 0.4); }
+        .sound-btn:nth-child(6):hover { box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(139, 90, 43, 0.4); }
+        .sound-btn:nth-child(7):hover { box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(255, 105, 180, 0.4); }
+        .sound-btn:nth-child(8):hover { box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(255, 215, 0, 0.5); }
+        .sound-btn:nth-child(9):hover { box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(255, 99, 71, 0.4); }
+        .sound-btn:nth-child(10):hover { box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(255, 255, 0, 0.4); }
+        .sound-btn:nth-child(11):hover { box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(210, 105, 30, 0.4); }
+    </style>
+</head>
+<body>
+    <h1>🎵 Sound Player</h1>
+    <p class="subtitle">Pulsa un emoji para reproducir el sonido</p>
+
+    <div class="sound-grid">
+        <button class="sound-btn" data-sound="Burbujas.mp3">
+            <span class="emoji">🫧</span>
+            <span class="sound-name">Burbujas</span>
+        </button>
+
+        <button class="sound-btn" data-sound="CaballoGalopa.mp3">
+            <span class="emoji">🐎</span>
+            <span class="sound-name">Galope</span>
+        </button>
+
+        <button class="sound-btn" data-sound="CaballoRelincha.mp3">
+            <span class="emoji">🐴</span>
+            <span class="sound-name">Relincho</span>
+        </button>
+
+        <button class="sound-btn" data-sound="Guitarra.mp3">
+            <span class="emoji">🎸</span>
+            <span class="sound-name">Guitarra</span>
+        </button>
+
+        <button class="sound-btn" data-sound="Palmeo.mp3">
+            <span class="emoji">👏</span>
+            <span class="sound-name">Palmeo</span>
+        </button>
+
+        <button class="sound-btn" data-sound="Puerta.mp3">
+            <span class="emoji">🚪</span>
+            <span class="sound-name">Puerta</span>
+        </button>
+
+        <button class="sound-btn" data-sound="Tobogan.mp3">
+            <span class="emoji">🛝</span>
+            <span class="sound-name">Tobogán</span>
+        </button>
+
+        <button class="sound-btn" data-sound="campana.mp3">
+            <span class="emoji">🔔</span>
+            <span class="sound-name">Campana</span>
+        </button>
+
+        <button class="sound-btn" data-sound="cangrejo.mp3">
+            <span class="emoji">🦀</span>
+            <span class="sound-name">Cangrejo</span>
+        </button>
+
+        <button class="sound-btn" data-sound="estrellita.mp3">
+            <span class="emoji">⭐</span>
+            <span class="sound-name">Estrellita</span>
+        </button>
+
+        <button class="sound-btn" data-sound="ukelele.mp3">
+            <span class="emoji">🪕</span>
+            <span class="sound-name">Ukelele</span>
+        </button>
+    </div>
+
+    <button class="stop-btn" id="stopBtn">
+        <span>⏹️</span>
+        <span>Detener</span>
+    </button>
+
+    <p class="footer">Hecho con ❤️</p>
+
+    <script>
+        let currentAudio = null;
+        let currentButton = null;
+
+        const soundButtons = document.querySelectorAll('.sound-btn');
+        const stopBtn = document.getElementById('stopBtn');
+
+        soundButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const soundFile = btn.dataset.sound;
+
+                // Detener audio anterior si existe
+                if (currentAudio) {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    if (currentButton) {
+                        currentButton.classList.remove('playing');
+                    }
+                }
+
+                // Crear y reproducir nuevo audio
+                currentAudio = new Audio(soundFile);
+                currentButton = btn;
+                btn.classList.add('playing');
+
+                currentAudio.play();
+
+                // Quitar clase playing cuando termine
+                currentAudio.addEventListener('ended', () => {
+                    btn.classList.remove('playing');
+                    currentAudio = null;
+                    currentButton = null;
+                });
+            });
+        });
+
+        stopBtn.addEventListener('click', () => {
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+                if (currentButton) {
+                    currentButton.classList.remove('playing');
+                }
+                currentAudio = null;
+                currentButton = null;
+            }
+        });
+    </script>
+</body>
+</html>
